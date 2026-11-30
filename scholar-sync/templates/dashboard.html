@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scholar Sync · Overview</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body>
+<div class="app-layout">
+<aside class="sidebar">
+  <a class="brand" href="/dashboard"><span class="brand-mark">S</span><span>scholar<span class="brand-light">sync</span></span></a>
+  <div class="side-label">WORKSPACE</div><a class="nav-item active" href="/dashboard"><span>▦</span> Overview</a>
+  <div class="side-bottom"><div class="profile"><div class="avatar">{{ display_name[:1]|upper }}</div><div><strong>{{ display_name }}</strong><small>Student workspace</small></div></div><a class="logout" href="/logout">Sign out ↗</a></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div><p class="eyebrow">WEDNESDAY · YOUR WORKSPACE</p><h1>Good evening, {{ display_name.split(' ')[0] }}.</h1><p class="muted">A clear view of what needs your attention.</p></div><div class="date-chip">{{ today }}</div></header>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+  <section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">All tasks</span><strong>{{ stats.total }}</strong><small>Across your subjects</small></article>
+    <article class="stat-card"><span class="stat-label">Completed</span><strong>{{ stats.completed }}</strong><small>Good work adds up</small></article>
+    <article class="stat-card"><span class="stat-label">In progress</span><strong>{{ stats.pending }}</strong><small>Still on your list</small></article>
+    <article class="stat-card"><span class="stat-label">Overdue</span><strong class="{% if stats.overdue %}danger-text{% endif %}">{{ stats.overdue }}</strong><small>Worth checking first</small></article>
+  </section>
+  <section class="content-grid">
+    <div class="panel tasks-panel">
+      <div class="panel-heading"><div><p class="eyebrow">YOUR ACADEMICS</p><h2>Task list</h2></div><span class="count-pill">{{ tasks|length }} items</span></div>
+      <div class="toolbar"><input id="taskSearch" type="search" placeholder="Search tasks or subjects…"><select id="taskFilter"><option value="all">All tasks</option><option value="pending">Pending</option><option value="completed">Completed</option></select></div>
+      <div class="task-list" id="taskList">
+      {% for task in tasks %}
+        <article class="task-row" data-status="{{ 'completed' if task.done else 'pending' }}" data-search="{{ (task.title ~ ' ' ~ task.subject)|lower }}">
+          <form method="post" action="/tasks/{{ task.id }}/complete"><button class="check-btn {% if task.done %}checked{% endif %}" aria-label="Mark complete" {% if task.done %}disabled{% endif %}>{% if task.done %}✓{% endif %}</button></form>
+          <div class="task-info"><strong class="{% if task.done %}done-title{% endif %}">{{ task.title }}</strong><small>{{ task.subject }} <span>·</span> Due {{ task.deadline }}</small></div>
+          <span class="priority {{ task.priority|lower }}">{{ task.priority }}</span>
+          <form method="post" action="/tasks/{{ task.id }}/delete"><button class="delete-btn" aria-label="Delete task">×</button></form>
+        </article>
+      {% else %}<div class="empty-state"><span>✳</span><strong>Your list is clear.</strong><p>Add a task to give your next study session some direction.</p></div>{% endfor %}
+      </div>
+    </div>
+    <aside class="right-column">
+      <section class="panel add-panel"><div class="panel-heading"><div><p class="eyebrow">CAPTURE A THOUGHT</p><h2>New task</h2></div><span class="plus-mark">＋</span></div>
+        <form method="post" action="/tasks" class="task-form">
+          <label>Task title<input name="title" placeholder="e.g. Finish lab report" required></label>
+          <label>Subject<input name="subject" placeholder="e.g. Physics" required></label>
+          <div class="form-row"><label>Deadline<input name="deadline" type="date" min="{{ today }}" required></label><label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label></div>
+          <button class="primary-btn" type="submit">Add to task list <span>→</span></button>
+        </form>
+      </section>
+      <section class="panel progress-panel"><p class="eyebrow">MOMENTUM</p><div class="progress-head"><h2>Your progress</h2><strong>{{ stats.percent }}%</strong></div><div class="progress-track"><span style="width:{{ stats.percent }}%"></span></div><p class="muted small">{{ stats.completed }} of {{ stats.total }} tasks completed</p></section>
+      <section class="panel alerts-panel"><p class="eyebrow">DEADLINE WATCH</p><h2>Coming up</h2>
+        {% for alert in alerts %}<div class="alert-line"><span class="alert-dot {{ alert.kind }}"></span><div><strong>{{ alert.task }}</strong><small>{{ alert.message }}</small></div></div>{% else %}<p class="muted small">No urgent deadlines. Keep that momentum.</p>{% endfor %}
+      </section>
+    </aside>
+  </section>
+  <footer>Scholar Sync <span>·</span> Stay on top of the little things.</footer>
+</main></div><script src="{{ url_for('static', filename='js/app.js') }}"></script></body></html>

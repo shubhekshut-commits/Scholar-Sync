@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scholar Sync · {% if mode == 'signup' %}Create account{% else %}Sign in{% endif %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body class="auth-page">
+<main class="auth-shell">
+  <a class="brand" href="/"><span class="brand-mark">S</span><span>scholar<span class="brand-light">sync</span></span></a>
+  <section class="auth-card">
+    <p class="eyebrow">YOUR ACADEMIC SPACE</p>
+    <h1>{% if mode == 'signup' %}Make room to focus.{% else %}Good to see you again.{% endif %}</h1>
+    <p class="muted">{% if mode == 'signup' %}Create an account and bring your coursework together.{% else %}Sign in to pick up where you left off.{% endif %}</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+    <form method="post">
+      {% if mode == 'signup' %}<label>Display name<input name="display_name" placeholder="How should we call you?" required></label>{% endif %}
+      <label>Username<input name="username" minlength="3" maxlength="15" placeholder="Your username" required></label>
+      <label>Password<input name="password" type="password" placeholder="At least 6 characters{% if mode == 'signup' %}, including a number{% endif %}" required></label>
+      <button class="primary-btn" type="submit">{% if mode == 'signup' %}Create account{% else %}Sign in{% endif %}<span>→</span></button>
+    </form>
+    <p class="auth-switch">{% if mode == 'signup' %}Already have an account? <a href="/login">Sign in</a>{% else %}New to Scholar Sync? <a href="/signup">Create an account</a>{% endif %}</p>
+  </section>
+  <p class="auth-foot">A little more clarity, one deadline at a time.</p>
+</main></body></html>
